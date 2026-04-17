@@ -1,0 +1,5 @@
+gspread
+gspread-formatting
+google-auth
+hubspot-api-client
+python-dotenv

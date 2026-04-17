@@ -1,0 +1,33 @@
+name: Weekly Dashboard Update
+
+on:
+  schedule:
+    - cron: '0 13 * * 5'   # Every Friday at 13:00 UTC
+  workflow_dispatch:         # Allow manual runs from the Actions tab
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write Google service account credentials
+        run: echo '${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}' > service_account.json
+
+      - name: Run dashboard update
+        env:
+          HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+          GOOGLE_SHEET_INVOICE_ID: ${{ secrets.GOOGLE_SHEET_INVOICE_ID }}
+          GOOGLE_SHEET_DASHBOARD_ID: ${{ secrets.GOOGLE_SHEET_DASHBOARD_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS: service_account.json
+        run: python update_dashboard.py
